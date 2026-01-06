@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Panel Admin</title>
+<style>
+body { font-family: Arial; padding: 20px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+th { background: #f4f4f4; }
+button { padding: 5px 10px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<h2>👨‍💼 Panel Admin – Reservas Pendientes</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Lote</th>
+      <th>Cliente</th>
+      <th>Email</th>
+      <th>Precio</th>
+      <th>Expira</th>
+      <th>Acción</th>
+    </tr>
+  </thead>
+  <tbody id="tabla">
+    <!-- filas dinámicas -->
+  </tbody>
+</table>
+
+<script>
+const token = localStorage.getItem('token');
+
+if (!token) {
+  alert('Acceso denegado');
+  location.href = '/login.html';
+}
+
+async function cargarReservas() {
+  try {
+    const response = await fetch('/api/admin/reservas-pendientes', {
+      headers: {
+        Authorization: 'Bearer ' + token
+      }
+    });
+
+    if (!response.ok) {
+      console.error('Error HTTP:', response.status);
+      return;
+    }
+
+    const data = await response.json();
+    console.log('Reservas admin:', data);
+
+    const tbody = document.getElementById('tabla');
+    tbody.innerHTML = '';
+
+    if (data.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="6">No hay reservas pendientes</td>
+        </tr>`;
+      return;
+    }
+
+    data.forEach(r => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${r.Code}</td>
+        <td>${r.FullName}</td>
+        <td>${r.Email}</td>
+        <td>$${Number(r.Price).toLocaleString('es-MX')}</td>
+        <td>${new Date(r.ExpiresAt).toLocaleString()}</td>
+        <td>
+          <button onclick="confirmarVenta(${r.ReservationId}, ${r.LandId})">
+            ✅ Confirmar venta
+          </button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+  } catch (err) {
+    console.error('Error cargando reservas:', err);
+  }
+}
+
+async function confirmarVenta(reservationId, landId) {
+  if (!confirm('¿Confirmar venta del terreno?')) return;
+
+  const response = await fetch('/api/admin/confirmar-venta', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: 'Bearer ' + token
+    },
+    body: JSON.stringify({ reservationId, landId })
+  });
+
+  const data = await response.json();
+  alert(data.msg || 'Venta confirmada');
+
+  cargarReservas(); // refrescar tabla
+}
+
+window.onload = cargarReservas;
+</script>
+
+</body>
+</html>

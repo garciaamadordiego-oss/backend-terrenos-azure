@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa Interactivo de Terrenos</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        
+        /* 2. ESTO ES LO QUE TE FALTA: DARLE ALTURA AL MAPA */
+        #map { 
+            block-size: 600px;  /* Altura fija */
+            inline-size: 100%;    /* Ancho completo */
+            border: 2px solid #333; /* Borde para ver dónde está */
+            margin-block-start: 20px;
+            border-radius: 8px;
+        }
+        
+        /* Leyenda de colores */
+        .legend { margin-block-end: 10px; }
+        .dot { block-size: 12px; inline-size: 12px; display: inline-block; border-radius: 50%; margin-inline-end: 5px; }
+   
+
+
+   </style>
+</head>
+<body>
+
+
+    <h1>Fraccionamiento</h1>
+    
+    <div style="margin-block-end: 15px;">
+    <a href="/panel.html" class="btn-panel">📂 Ver Mis Apartados</a>
+</div>
+
+<style>
+    .btn-panel {
+        display: inline-block;
+        background: #3498db;
+        color: white;
+        padding: 8px 15px;
+        text-decoration: none;
+        border-radius: 5px;
+        font-weight: bold;
+    }
+    .btn-panel:hover { background: #2980b9; }
+
+
+</style>
+
+    <div class="legend">
+        <span class="dot" style="background: #2ecc71;"></span>Disponible
+        <span class="dot" style="background: #f1c40f;"></span>Apartado
+        <span class="dot" style="background: #e74c3c;"></span>Vendido
+    </div>
+
+    <div id="map"></div>
+      
+    <section style="padding:60px 20px; background:#f9f9f9;">
+  <div style="max-width:1100px; margin:auto; text-align:center;">
+
+    <h2 style="margin-bottom:10px;">Vive alrededor de Vista Azure</h2>
+    <p style="color:#666; margin-bottom:40px;">
+      Un entorno que combina tranquilidad, turismo y alta plusvalía.
+    </p>
+
+    <!-- ZONAS TURÍSTICAS -->
+    <div style="display:flex; flex-wrap:wrap; gap:20px; justify-content:center;">
+      
+      <div style="width:300px; background:white; border-radius:10px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+        <img src="https://images.unsplash.com/photo-1512813195386-6cf811ad3542?auto=format&fit=crop&w=600&q=80"
+             style="width:100%; height:180px; object-fit:cover;">
+        <div style="padding:15px;">
+          <h4>Centro Histórico</h4>
+          <p style="font-size:14px; color:#555;">
+            A pocos minutos del corazón de Tequisquiapan, con arquitectura colonial y vida cultural.
+          </p>
+        </div>
+      </div>
+
+      <div style="width:300px; background:white; border-radius:10px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+        <img src="https://www.dondeir.com/wp-content/uploads/2017/02/La-ruta-del-queso-y-el-vino-20174.png"
+             style="width:100%; height:180px; object-fit:cover;">
+        <div style="padding:15px;">
+          <h4>Ruta del Queso y el Vino</h4>
+          <p style="font-size:14px; color:#555;">
+            Viñedos, queserías y experiencias gastronómicas reconocidas a nivel nacional.
+          </p>
+        </div>
+      </div>
+
+      <div style="width:300px; background:white; border-radius:10px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+        <img src="https://images.unsplash.com/photo-1442120108414-42e7ea50d0b5?auto=format&fit=crop&w=600&q=80"
+             style="width:100%; height:180px; object-fit:cover;">
+        <div style="padding:15px;">
+          <h4>Naturaleza y descanso</h4>
+          <p style="font-size:14px; color:#555;">
+            Zona ideal para casa de descanso, rodeada de naturaleza y tranquilidad.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+
+
+
+
+<section style="padding:60px 20px; background:#ffffff;">
+  <div style="max-width:1100px; margin:auto; text-align:center;">
+
+    <h2 style="margin-bottom:10px;">Servicios y Conectividad</h2>
+    <p style="color:#666; margin-bottom:40px;">
+      Todo lo que necesitas, a pocos minutos de tu inversión.
+    </p>
+
+    <div style="display:flex; flex-wrap:wrap; gap:25px; justify-content:center;">
+
+      <!-- SERVICIO -->
+      <div style="width:260px; background:#f9f9f9; border-radius:10px; padding:20px;">
+        <div style="font-size:32px;">🏥</div>
+        <h4>Hospitales y Salud</h4>
+        <p style="font-size:14px; color:#555;">
+          Clínicas, hospitales y farmacias a menos de 15 minutos.
+        </p>
+      </div>
+
+      <div style="width:260px; background:#f9f9f9; border-radius:10px; padding:20px;">
+        <div style="font-size:32px;">🏫</div>
+        <h4>Educación</h4>
+        <p style="font-size:14px; color:#555;">
+          Escuelas, colegios y universidades cercanas.
+        </p>
+      </div>
+
+      <div style="width:260px; background:#f9f9f9; border-radius:10px; padding:20px;">
+        <div style="font-size:32px;">🛒</div>
+        <h4>Comercios</h4>
+        <p style="font-size:14px; color:#555;">
+          Supermercados, tiendas y servicios básicos disponibles.
+        </p>
+      </div>
+
+      <div style="width:260px; background:#f9f9f9; border-radius:10px; padding:20px;">
+        <div style="font-size:32px;">🚗</div>
+        <h4>Vialidades</h4>
+        <p style="font-size:14px; color:#555;">
+          Accesos pavimentados y rápida conexión a carreteras principales.
+        </p>
+      </div>
+
+      <div style="width:260px; background:#f9f9f9; border-radius:10px; padding:20px;">
+        <div style="font-size:32px;">⚡</div>
+        <h4>Servicios Básicos</h4>
+        <p style="font-size:14px; color:#555;">
+          Electricidad, agua potable y conectividad disponibles.
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+
+
+
+<section style="padding:70px 20px; background:#f4f6f8;">
+  <div style="max-width:1100px; margin:auto; text-align:center;">
+
+    <h2 style="margin-bottom:10px;">Estilo de Vida y Entretenimiento</h2>
+    <p style="color:#666; margin-bottom:45px;">
+      Disfruta de un entorno pensado para el descanso, la convivencia y el bienestar.
+    </p>
+
+    <div style="display:flex; flex-wrap:wrap; gap:30px; justify-content:center;">
+
+      <!-- CARD -->
+      <div style="width:320px; background:white; border-radius:12px; overflow:hidden; box-shadow:0 3px 10px rgba(0,0,0,0.12);">
+        <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=80"
+             style="width:100%; height:190px; object-fit:cover;">
+        <div style="padding:18px;">
+          <h4>Vida al Aire Libre</h4>
+          <p style="font-size:14px; color:#555;">
+            Caminatas, ciclismo y contacto directo con la naturaleza en un entorno tranquilo.
+          </p>
+        </div>
+      </div>
+
+      <div style="width:320px; background:white; border-radius:12px; overflow:hidden; box-shadow:0 3px 10px rgba(0,0,0,0.12);">
+        <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80"
+             style="width:100%; height:190px; object-fit:cover;">
+        <div style="padding:18px;">
+          <h4>Gastronomía y Cultura</h4>
+          <p style="font-size:14px; color:#555;">
+            Restaurantes, festivales y eventos culturales que enriquecen la vida social.
+          </p>
+        </div>
+      </div>
+
+      <div style="width:320px; background:white; border-radius:12px; overflow:hidden; box-shadow:0 3px 10px rgba(0,0,0,0.12);">
+        <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80"
+             style="width:100%; height:190px; object-fit:cover;">
+        <div style="padding:18px;">
+          <h4>Descanso y Bienestar</h4>
+          <p style="font-size:14px; color:#555;">
+            Ideal para casa de descanso, retiro o inversión para renta vacacional.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+
+
+
+<section style="padding:60px 20px; background:#1f2933; color:white;">
+  <div style="max-width:1000px; margin:auto; text-align:center;">
+
+    <h2 style="margin-bottom:10px;">Contacto</h2>
+    <p style="color:#cbd5e1; margin-bottom:30px;">
+      ¿Tienes dudas o deseas más información sobre nuestros terrenos?
+    </p>
+
+    <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:40px; font-size:15px;">
+
+      <div>
+        <strong>📧 Correo</strong><br>
+        contacto@vistaazure.com
+      </div>
+
+      <div>
+        <strong>📞 Teléfono</strong><br>
+        +52 414 123 4567
+      </div>
+
+      <div>
+        <strong>🕘 Horario</strong><br>
+        Lunes a Viernes<br>9:00 – 18:00
+      </div>
+
+    </div>
+
+    <p style="margin-top:35px; font-size:13px; color:#94a3b8;">
+      Proyecto académico desarrollado con fines educativos.
+    </p>
+
+  </div>
+</section>
+
+
+
+
+
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script src="/js/mapa.js"></script>
+</body>
+</html>
