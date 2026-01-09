@@ -2,146 +2,155 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Confirmación Final de Venta</title>
-    <style>
-        /* (MANTENER ESTILOS SIMILARES AL FORMULARIO DE APARTADO) */
-        body { font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px; }
-        .container { max-width: 800px; margin: 0 auto; background-color: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        h1, h2 { color: #d9534f; border-bottom: 2px solid #d9534f; padding-bottom: 10px; margin-top: 25px; }
-        label { display: block; margin-top: 10px; font-weight: bold; }
-        input[type="text"], input[type="email"], select, textarea {
-            width: 100%;
-            padding: 10px;
-            margin-top: 5px;
-            margin-bottom: 15px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            box-sizing: border-box;
-        }
-        .info-terreno { background-color: #fcf8e3; padding: 15px; border-radius: 5px; margin-bottom: 20px; border: 1px solid #faebcc; }
-        button { background-color: #5cb85c; /* Verde éxito */ color: white; padding: 12px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 20px; }
-        button:hover { background-color: #4cae4c; }
-        .error-message { color: red; margin-top: 10px; }
-    </style>
+    <title>Compra de Terreno | Vista Azure</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body>
 
-    <div class="container">
-        <h1>Cierre y Confirmación de Venta</h1>
-        <form id="ventaForm">
-            <h2>Detalles de la Transacción</h2>
-            <div class="info-terreno">
-                <p><strong>Lote:</strong> <span id="landCodeDisplay">Cargando...</span></p>
-                <p><strong>Precio Final de Venta:</strong> <span id="priceTotalDisplay">Cargando...</span></p>
-                <input type="hidden" id="landIdInput" name="landId">
-                <input type="hidden" id="priceInput" name="price">
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-success px-4">
+    <span class="navbar-brand">💳 Compra de Terreno</span>
+    <a href="/mapa.html" class="btn btn-outline-light btn-sm">Volver al mapa</a>
+</nav>
+
+<div class="container mt-5">
+
+    <!-- 🔹 INFORMACIÓN DEL TERRENO -->
+    <div class="card mb-3 shadow-sm">
+        <div class="card-body">
+            <h5 class="card-title">📍 Información del terreno</h5>
+
+            <p><strong>Código:</strong> <span id="infoCodigo"></span></p>
+            <p><strong>Precio:</strong> <span id="infoPrecio"></span></p>
+            <p><strong>Superficie:</strong> <span id="infoSuperficie"></span></p>
+            <p><strong>Fecha de solicitud:</strong> <span id="infoFecha"></span></p>
+
+            <div class="alert alert-info mt-3">
+                Al confirmar la compra se enviará un correo con el contrato,
+                PDF y código QR.
             </div>
-            
-            <h2>Información del Comprador</h2>
-            <label for="fullName">Nombre Completo del Comprador:</label>
-            <input type="text" id="fullName" name="fullName" required>
-
-            <label for="email">Correo Electrónico del Comprador:</label>
-            <input type="email" id="email" name="email" required>
-
-            <h2>Detalles del Cierre</h2>
-            
-            <label for="dateSold">Fecha de Venta / Cierre:</label>
-            <input type="date" id="dateSold" name="dateSold" required>
-            
-            <label for="finalPrice">Monto Total de Venta Final (para reconfirmar):</label>
-            <input type="text" id="finalPrice" name="finalPrice" required>
-
-            <label for="notes">Notas de la Transacción:</label>
-            <textarea id="notes" name="notes" rows="3"></textarea>
-            
-            <div class="error-message" id="errorMessage"></div>
-
-            <button type="submit">Confirmar Venta y Enviar Documentación Legal</button>
-        </form>
+        </div>
     </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const form = document.getElementById('ventaForm');
-            const errorMessage = document.getElementById('errorMessage');
-            const urlParams = new URLSearchParams(window.location.search);
+    <!-- 🔹 FORMULARIO DE COMPRA -->
+    <div class="card shadow">
+        <div class="card-body">
 
-            // Obtener datos de la URL (asume que la redirección pasa landId, code, price)
-            const landId = urlParams.get('landId');
-            const code = urlParams.get('code');
-            const price = parseFloat(urlParams.get('price'));
-            
-            if (!landId || !code || isNaN(price)) {
-                errorMessage.textContent = "Error: Faltan datos del terreno. No se puede confirmar la venta.";
-                return;
-            }
+            <h5 class="mb-3">📊 Selecciona tu plan de pago</h5>
 
-            // Mostrar la información del terreno
-            const formatter = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
-            document.getElementById('landCodeDisplay').textContent = code;
-            document.getElementById('priceTotalDisplay').textContent = formatter.format(price);
-            
-            // Pre-llenar campos ocultos y de reconfirmación
-            document.getElementById('landIdInput').value = landId;
-            document.getElementById('priceInput').value = price.toFixed(2);
-            document.getElementById('finalPrice').value = price.toFixed(2); // Pre-llenar el precio para reconfirmar
-            document.getElementById('dateSold').valueAsDate = new Date(); // Fecha actual
+            <form id="formVenta">
 
-            // Manejar el envío del formulario
-            form.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                errorMessage.textContent = ''; 
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="plan" value="30" required>
+                    <label class="form-check-label">Plan 30 cuotas</label>
+                </div>
 
-                const token = localStorage.getItem('token');
-                if (!token) {
-                    alert("Sesión expirada. Inicia sesión.");
-                    window.location.href = '/login.html';
-                    return;
-                }
-                
-                const formData = {
-                    landId: landId,
-                    buyerEmail: document.getElementById('email').value, // Email del comprador para el correo
-                    buyerFullName: document.getElementById('fullName').value,
-                    finalPrice: parseFloat(document.getElementById('finalPrice').value),
-                    dateSold: document.getElementById('dateSold').value,
-                    notes: document.getElementById('notes').value
-                    // El Backend se encargará de actualizar el status a 'Vendido'
-                };
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="plan" value="50">
+                    <label class="form-check-label">Plan 50 cuotas</label>
+                </div>
 
-                const submitButton = form.querySelector('button[type="submit"]');
-                submitButton.disabled = true;
-                submitButton.textContent = 'Cerrando Venta...';
-                
-                try {
-                    // LLAMADA AL NUEVO ENDPOINT DE VENTA
-                    const response = await fetch('/api/reservas/ventas/confirmar', {
-                        method: 'POST', 
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${token}`
-                        },
-                        body: JSON.stringify(formData)
-                    });
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="radio" name="plan" value="60">
+                    <label class="form-check-label">Plan 60 cuotas</label>
+                </div>
 
-                    if (response.ok) {
-                        alert("✅ Venta de terreno confirmada, se le enviará un correo con nueva información.");
-                        window.location.href = '/mapa.html'; 
-                    } else {
-                        const data = await response.json();
-                        errorMessage.textContent = data.msg || "Error al confirmar la venta.";
-                    }
+                <button type="submit" class="btn btn-success w-100">
+                    ✅ Confirmar compra
+                </button>
 
-                } catch (error) {
-                    errorMessage.textContent = "Error de conexión con el servidor.";
-                } finally {
-                    submitButton.disabled = false;
-                    submitButton.textContent = 'Confirmar Venta y Enviar Documentación Legal';
-                }
-            });
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script>
+/* ===============================
+   1️⃣ LEER PARÁMETROS DE LA URL
+================================ */
+const params = new URLSearchParams(window.location.search);
+const landId = params.get('landId');
+const code = params.get('code');
+const price = params.get('price');
+const size = params.get('size');
+
+/* ===============================
+   2️⃣ MOSTRAR INFO EN PANTALLA
+================================ */
+document.getElementById('infoCodigo').textContent = code || 'N/D';
+
+document.getElementById('infoPrecio').textContent =
+    price ? `$${Number(price).toLocaleString('es-MX')}` : 'N/D';
+
+document.getElementById('infoSuperficie').textContent =
+    size ? `${size} m²` : 'N/D';
+
+const now = new Date();
+document.getElementById('infoFecha').textContent =
+    now.toLocaleString('es-MX', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+
+/* ===============================
+   3️⃣ SUBMIT DEL FORMULARIO
+================================ */
+document.getElementById('formVenta').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    if (!landId) {
+        alert('No se encontró el terreno.');
+        return;
+    }
+
+    const token = localStorage.getItem('token');
+    if (!token) {
+        alert('Debes iniciar sesión');
+        window.location.href = '/login.html';
+        return;
+    }
+
+    const planSeleccionado = document.querySelector('input[name="plan"]:checked');
+    if (!planSeleccionado) {
+        alert('Selecciona un plan de pago');
+        return;
+    }
+
+    const planPago = planSeleccionado.value;
+
+    try {
+        const response = await fetch('/api/reservas/ventas/confirmar', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: 'Bearer ' + token
+            },
+            body: JSON.stringify({
+                landId,
+                plan: planPago
+            })
         });
-    </script>
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.msg || 'Error al procesar la compra');
+            return;
+        }
+
+        alert('✅ Compra confirmada. Revisa tu correo.');
+        window.location.href = '/mapa.html';
+
+    } catch (error) {
+        console.error(error);
+        alert('Error de conexión con el servidor');
+    }
+});
+</script>
+
 </body>
 </html>

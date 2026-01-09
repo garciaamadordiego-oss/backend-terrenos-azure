@@ -9,13 +9,6 @@ const crearPDF = util.promisify(pdf.create);
 const { generarPlantillaVenta } = require('../services/templates');
 
 
-
-
-
-
-
-
-
 // 1. DASHBOARD: ESTADÍSTICAS (Gráfica original)
 exports.getStats = async (req, res) => {
     try {

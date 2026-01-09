@@ -11,6 +11,14 @@ router.post('/apartar', verifyToken, reservaController.crearApartado);
 // 2. Ruta para confirmar venta (POST)
 // ASUMIENDO que la función se llama 'confirmarVenta' en el controlador
 router.post('/ventas/confirmar', verifyToken, reservaController.confirmarVenta); 
+
+// COMPRA DESDE CLIENTE
+router.post(
+  '/ventas/confirmar-cliente',
+  verifyToken,
+  reservaController.confirmarVentaCliente
+);
+
  
 // 3. Ruta para historial (GET)
 // ASUMIENDO que la función se llama 'getMisApartados' en el controlador

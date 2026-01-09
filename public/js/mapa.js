@@ -1,7 +1,11 @@
-// 1. Inicializar el mapa (Centrado en tus terrenos de Hidalgo)
-const map = L.map('map').setView([20.5183, -99.9074], 18); 
+// 1. Inicializar el mapa
+const map = L.map('map').setView([20.5183, -99.9074], 18);
 
-// 2. Agregar la capa de calles (OpenStreetMap)
+
+// 🔹 Capas de terrenos para filtros
+const capasTerrenos = [];
+
+// 2. Capa base
 L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
     maxZoom: 20,
     subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
@@ -9,204 +13,194 @@ L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
 }).addTo(map);
 
 
-// 3. Función para definir los colores según el estado
+
+// 3. Colores por estado
 function getColor(status) {
     if (!status) return '#95a5a6';
 
     switch (status.toUpperCase()) {
-        case 'DISPONIBLE':
-            return '#2ecc71'; // Verde
-        case 'APARTADO':
-            return '#f1c40f'; // Amarillo
-        case 'VENDIDO':
-            return '#e74c3c'; // Rojo
-        default:
-            return '#95a5a6'; // Gris
+        case 'DISPONIBLE': return '#2ecc71';
+        case 'APARTADO': return '#f1c40f';
+        case 'VENDIDO': return '#e74c3c';
+        default: return '#95a5a6';
     }
 }
 
-
-// 4. Función Principal: Cargar terrenos desde tu API (Backend)
+// 4. Cargar terrenos
 async function cargarTerrenos() {
     try {
         const response = await fetch('/api/terrenos');
         const terrenos = await response.json();
 
-        // Recorre cada terreno recibido
         terrenos.forEach(terreno => {
-            if (!terreno.GeoJsonData) return; // Saltar si no hay datos
+            if (!terreno.GeoJsonData) return;
 
             try {
-                // *** 1. LIMPIEZA DE CADENA ***
-                let cleanGeoData = terreno.GeoJsonData.replace(/[\n\t\r]/g, '').trim(); 
-                
-                // *** 2. PARSEO CRÍTICO ***
-                const geoData = JSON.parse(cleanGeoData);
+                const geoData = JSON.parse(
+                    terreno.GeoJsonData.replace(/[\n\t\r]/g, '').trim()
+                );
 
-                // Dibuja el polígono en el mapa
-                L.geoJSON(geoData, {
+                // 🟦 LOTE PADRE (visual + tooltip)
+                if (terreno.Type === 'LOTE') {
+                    L.geoJSON(geoData, {
+                        style: {
+                              color: '#0a3d62',        // Borde azul oscuro
+                             weight: 4,               // Más grosor
+                             fillColor: '#1e3799',    // Relleno azul profundo
+                             fillOpacity: 0.25        // Se ve, pero no estorba
+                                }
+
+                    })
+                    .bindTooltip(`
+                        <strong>${terreno.Code}</strong><br>
+                        Fraccionamiento: ${terreno.Fraccionamiento || 'Vista Azure'}
+                    `, { sticky: true })
+                    .addTo(map);
+
+                    return;
+                }
+
+                // 🟩🟨🟥 TERRENOS
+                const layerTerreno = L.geoJSON(geoData, {
                     style: {
-                        color: 'white', 
+                        color: 'white',
                         weight: 2,
-                        fillColor: getColor(terreno.Status), 
+                        fillColor: getColor(terreno.Status),
                         fillOpacity: 0.6
                     },
-                    // CONFIGURACIÓN DEL POPUP CORREGIDA
                     onEachFeature: function (feature, layer) {
-                        // Formateo seguro del precio (MXN)
+
                         const formattedPrice = terreno.Price.toLocaleString('es-MX', {
                             style: 'currency',
                             currency: 'MXN',
                             minimumFractionDigits: 2
                         });
-                        
 
-                        //MEJORANDO EL POPUP
-   layer.bindPopup(`
-  <div style="width:280px; font-family: Arial, sans-serif;">
-    
-    <!-- Imagen principal -->
-    <img 
-      id="img-${terreno.LandId}"
-      src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=400&q=80"
-      style="width:100%; height:180px; object-fit:cover; border-radius:8px;"
-    />
+                        layer.bindPopup(`
+<div style="width:280px;font-family:Arial;">
 
-    <!-- Mini galería -->
-    <div style="display:flex; gap:6px; margin-top:6px;">
-      <img onclick="cambiarImg(${terreno.LandId}, 1)" 
-        src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=200&q=80"
-        style="width:85px; height:65px; object-fit:cover; cursor:pointer; border-radius:5px;border:2px solid #ddd;"
-      />
-      <img onclick="cambiarImg(${terreno.LandId}, 2)" 
-        src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=200&q=80"
-        style="width:85px; height:65px; object-fit:cover; cursor:pointer; border-radius:5px;border:2px solid #ddd;"
-      />
-      <img onclick="cambiarImg(${terreno.LandId}, 3)" 
-        src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=200&q=80"
-        style="width:85px; height:65px; object-fit:cover; cursor:pointer; border-radius:5px;border:2px solid #ddd;"
-      />
-    </div>
+<img id="img-${terreno.LandId}"
+  src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=400&q=80"
+  style="width:100%;height:180px;object-fit:cover;border-radius:8px;" />
 
-    <h4 style="margin:8px 0;">Lote ${terreno.Code}</h4>
-    <p style="margin:2px 0;"><strong>Estado:</strong> ${terreno.Status}</p>
-    <p style="margin:2px 0;"><strong>Precio:</strong> ${formattedPrice}</p>
-    <p style="margin:2px 0;"><strong>Superficie:</strong> ${terreno.Size} m²</p>
+<div style="display:flex;gap:6px;margin-top:6px;">
+  <img onclick="cambiarImg(${terreno.LandId},1)" src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=200&q=80" style="width:85px;height:65px;border-radius:5px;cursor:pointer;" />
+  <img onclick="cambiarImg(${terreno.LandId},2)" src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=200&q=80" style="width:85px;height:65px;border-radius:5px;cursor:pointer;" />
+  <img onclick="cambiarImg(${terreno.LandId},3)" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=200&q=80" style="width:85px;height:65px;border-radius:5px;cursor:pointer;" />
+</div>
 
-    <p style="font-size:13px; color:#555;">
-      Terreno campestre dentro del fraccionamiento Vista Azure.
-    </p>
+<h4>Terreno ${terreno.Code}</h4>
+<p><strong>Fraccionamiento:</strong> ${terreno.Fraccionamiento || 'N/D'}</p>
+<p><strong>Manzana:</strong> ${terreno.Manzana || 'N/D'}</p>
+<p><strong>Calle:</strong> ${terreno.Calle || 'N/D'}</p>
+<p><strong>Estado:</strong> ${terreno.Status}</p>
+<p><strong>Precio:</strong> ${formattedPrice}</p>
+<p><strong>Superficie:</strong> ${terreno.Size} m²</p>
 
-    <ul style="font-size:13px; padding-left:16px; margin:6px 0;">
-  <li>✔ Acceso pavimentado</li>
-  <li>✔ Servicios disponibles</li>
-  <li>✔ Uso de suelo habitacional</li>
-  <li>✔ Zona de alta plusvalía</li>
-</ul>
+<div style="text-align:center;margin-top:8px;">
+${terreno.Status === 'Disponible'
+  ? `
+    <button 
+      onclick="window.location.href='/formulario_apartado.html?landId=${terreno.LandId}&code=${terreno.Code}'"
+      style="background:#007bff;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer; margin-bottom:6px;">
+      🛒 Apartar terreno
+    </button>
 
+    <br>
 
-    <div style="text-align:center; margin-top:8px;">
-      <button 
-        onclick="seleccionarTerreno(${terreno.LandId}, '${terreno.Status}', ${terreno.Price}, '${terreno.Code}', ${terreno.Size})"
-        style="background:#007bff;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;">
-        ${terreno.Status === 'Disponible' ? '🛒 Apartar terreno' : '🔒 Ver detalles'}
-      </button>
+    <button 
+      onclick="window.location.href='/formulario_venta.html?landId=${terreno.LandId}&code=${terreno.Code}&price=${terreno.Price}&size=${terreno.Size}'"
+      style="background:#28a745;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;">
+      💳 Comprar
+    </button>
+  `
+  : `
+    <button disabled
+      style="background:#999;color:white;border:none;padding:6px 12px;border-radius:5px;">
+      🔒 No disponible
+    </button>
+  `
+}
 
-    </div>
+</div>
+</div>
+                        `);
 
-  </div>
-`);
-
-
-                        
-
-
-
-                        // Efecto visual al pasar el mouse
-                        layer.on('mouseover', function () { this.setStyle({ fillOpacity: 0.9 }); });
-                        layer.on('mouseout', function () { this.setStyle({ fillOpacity: 0.6 }); });
+                        layer.on('mouseover', () => layer.setStyle({ fillOpacity: 0.9 }));
+                        layer.on('mouseout', () => layer.setStyle({ fillOpacity: 0.6 }));
                     }
                 }).addTo(map);
 
+                // 🔹 Guardar capa para filtros
+                capasTerrenos.push({
+                    layer: layerTerreno,
+                    lote: terreno.ParentLotId,
+                    manzana: terreno.Manzana
+                });
+
             } catch (e) {
-                // Si el error ocurre, lo reportamos, pero el programa continúa
-                console.error(`Error al parsear GeoJSON para ${terreno.Code} (LandId: ${terreno.LandId}):`, e.message);
-                console.error("GeoJSON defectuoso:", terreno.GeoJsonData);
+                console.error(`Error GeoJSON ${terreno.Code}:`, e.message);
             }
         });
 
+        poblarFiltros();
+
     } catch (error) {
-        console.error("Error cargando el mapa:", error);
+        console.error('Error cargando mapa:', error);
     }
 }
 
-// 5. Función que se ejecuta al dar clic en el botón del Popup
-// Ahora acepta LandId, Status, Price, Code y Size.
-async function seleccionarTerreno(landId, status) {
+// 5. Poblar filtros
+function poblarFiltros() {
+    const filtroLote = document.getElementById('filtroLote');
+    const filtroManzana = document.getElementById('filtroManzana');
 
-    if (!status || status.toUpperCase() !== 'DISPONIBLE') {
-        alert('Este terreno no está disponible');
-        return;
-    }
+    const lotes = [...new Set(capasTerrenos.map(t => t.lote))];
+    const manzanas = [...new Set(capasTerrenos.map(t => t.manzana))];
 
-    const token = localStorage.getItem('token');
-    if (!token) {
-        alert('Debes iniciar sesión para apartar un terreno');
-        window.location.href = '/login.html';
-        return;
-    }
+    lotes.forEach(l => {
+        const opt = document.createElement('option');
+        opt.value = l;
+        opt.textContent = `Lote ${l}`;
+        filtroLote.appendChild(opt);
+    });
 
-    if (!confirm('¿Deseas apartar este terreno?')) return;
-
-    try {
-        const response = await fetch('/api/reservas/apartar', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: 'Bearer ' + token
-            },
-            body: JSON.stringify({ landId })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            alert(data.msg || 'Error al apartar');
-            return;
-        }
-
-        alert('Terreno apartado correctamente');
-        location.reload();
-
-    } catch (error) {
-        console.error(error);
-        alert('Error de conexión con el servidor');
-    }
+    manzanas.forEach(m => {
+        if (!m) return;
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = m;
+        filtroManzana.appendChild(opt);
+    });
 }
 
+// 6. Aplicar filtros
+function aplicarFiltros() {
+    const lote = document.getElementById('filtroLote').value;
+    const manzana = document.getElementById('filtroManzana').value;
 
+    capasTerrenos.forEach(t => {
+        const visible =
+            (!lote || t.lote == lote) &&
+            (!manzana || t.manzana == manzana);
 
+        visible ? map.addLayer(t.layer) : map.removeLayer(t.layer);
+    });
+}
 
+document.getElementById('filtroLote').addEventListener('change', aplicarFiltros);
+document.getElementById('filtroManzana').addEventListener('change', aplicarFiltros);
 
-
-// *** CORRECCIÓN DEL ERROR DE SINTAXIS (Ln 114) ***
-// Aseguramos que la función seleccionarTerreno esté correctamente cerrada antes de la asignación.
-
-window.seleccionarTerreno = seleccionarTerreno;
-
-// 6. Ejecutar la carga al iniciar
+// 7. Cargar mapa
 cargarTerrenos();
 
-
-//CARGAR IMAGENES
+// 8. Cambiar imágenes
 function cambiarImg(landId, num) {
-  const img = document.getElementById(`img-${landId}`);
-
-  const imgs = {
-    1: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=400&q=80',
-    2: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=400&q=80',
-    3: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=400&q=80'
-  };
-
-  img.src = imgs[num];
+    const img = document.getElementById(`img-${landId}`);
+    const imgs = {
+        1: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=400&q=80',
+        2: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=400&q=80',
+        3: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=400&q=80'
+    };
+    img.src = imgs[num];
 }

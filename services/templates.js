@@ -224,7 +224,9 @@ entre <strong>Vista Azure Inmobiliaria</strong> y el comprador <strong>{{client_
     <h2>DATOS DEL TERRENO</h2>
     <p><strong>Código del terreno:</strong> {{land_code}}</p>
     <p><strong>Precio final:</strong> {{final_price}}</p>
+    <p><strong>Plan de pago seleccionado:</strong> {{plan_cuotas}} cuotas</p>
 </div>
+
 
 <div class="section">
     <p>
@@ -273,6 +275,7 @@ const generarPlantillaVenta = (data) => {
     // Nota: El número de contrato es un placeholder que debes llenar si tienes esa lógica.
     fullHtml = fullHtml.replace(/{{contract_number}}/g, data.ContractNumber || 'N/A'); 
     fullHtml = fullHtml.replace(/{{final_price}}/g, formattedPrice);
+    fullHtml = fullHtml.replace(/{{plan_cuotas}}/g, data.Plan || 'N/A');
     fullHtml = fullHtml.replace(/{{qr}}/g, data.QR || '');
 
 
